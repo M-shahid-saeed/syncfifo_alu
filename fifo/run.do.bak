@@ -1,0 +1,33 @@
+# 1. Purani simulation aur library saaf karo
+quit -sim
+vlib work
+vdel -all
+vlib work
+
+# 2. Compile RTL (Design) Pehle
+# Taki interface aur baqi cheezein is se connect ho sakein
+vlog -sv sync_fifo.sv
+
+# 3. Compile Interface
+vlog -sv fifo_intf.sv
+
+# 4. Compile Classes (Sahi Sequence mein)
+# Sequence: Data -> Logic -> Connection
+vlog -sv transaction.sv
+vlog -sv generator.sv
+vlog -sv driver.sv
+vlog -sv monitor.sv
+vlog -sv scoreboard.sv
+vlog -sv coverage.sv
+vlog -sv environment.sv
+
+# 5. Compile Top Module
+vlog -sv tb_top.sv
+
+# 6. Start Simulation (Optimization Off)
+vsim -voptargs="+acc" -assertdebug work.tb_top
+
+# 7. Waves aur Display Setup
+add wave -recursive /tb_top/*
+run -all
+wave zoom full

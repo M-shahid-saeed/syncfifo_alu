@@ -1,0 +1,58 @@
+`include "transaction.sv"
+`include "generator.sv"
+`include "driver.sv"
+`include "monitor.sv"
+`include "scoreboard.sv"
+
+class environment;
+    // 1. Sab components ke handles
+    generator  gen;
+    driver     driv;
+    monitor    mon;
+    scoreboard scb;
+
+    // 2. Mailboxes (Communication pipelines)
+    mailbox gen2driv;
+    mailbox mon2scb;
+
+    // 3. Virtual Interface
+    virtual alu_intf vif;
+
+    // Constructor
+    function new(virtual alu_intf vif);
+        this.vif = vif;
+        
+        // Mailboxes initialize karna
+        gen2driv = new();
+        mon2scb  = new();
+
+        // Components ke objects banana (new)
+        gen  = new(gen2driv);
+        driv = new(gen2driv, vif);
+        mon  = new(mon2scb,  vif);
+        scb  = new(mon2scb);
+    endfunction
+
+    // 4. Test Task: Sab ko ek sath chalana
+    task test();
+        fork
+            gen.main();  // Generator start
+            driv.run();  // Driver start
+            mon.run();   // Monitor start
+            scb.run();   // Scoreboard start
+        join_any         // Jab tak generator 500 khatam na karle
+    endtask
+
+    // 5. Final Cleanup (Optional)
+    task post_test();
+        wait(gen.ended.triggered);
+        $display("[ENV] Test Completed. 500 Transactions Processed.");
+    endtask
+
+    task run();
+        test();
+        post_test();
+        $finish;
+    endtask
+
+endclass

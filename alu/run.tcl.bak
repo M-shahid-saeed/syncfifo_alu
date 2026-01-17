@@ -1,0 +1,21 @@
+vlib work
+
+# 1. Sabse pehle definitions
+vlog definitions.sv
+
+# 2. Phir Design aur Interface
+vlog alu_16bit_optimized.sv
+vlog alu_intf.sv
+
+# 3. Phir baaki saari files
+vlog transaction.sv
+vlog generator.sv
+vlog driver.sv
+vlog monitor.sv
+vlog scoreboard.sv
+vlog environment.sv
+vlog tb_top.sv
+
+# 4. Simulation run karein
+vsim -voptargs=+acc work.tb_top
+run -all

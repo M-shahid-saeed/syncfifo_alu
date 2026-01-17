@@ -1,0 +1,34 @@
+`include "transaction.sv"
+class generator;
+    
+    alu_transaction tr;
+    mailbox gen2drv;    
+    event ended;        
+
+    // Constructor: Mailbox initialize karne ke liye
+    function new(mailbox gen2drv);
+        this.gen2drv = gen2drv;
+    endfunction
+    
+    // Main Task: Seedha 500 baar chalega
+    task main();
+        // For loop use kiya hai 500 iterations ke liye
+        for (int i = 0; i < 500; i++) begin
+            tr = new();
+            
+            // Randomize karo (Constraints khud hi apply ho jayenge)
+            if (!tr.randomize()) 
+                $fatal("Gen: Randomization fail ho gayi!");
+            
+            // Mailbox mein data bhejo
+            gen2drv.put(tr);
+            
+            // Screen par result dekho (Sirf pehle 5-10 print honge agar log bara ho)
+            $display("[GEN] Transaction No: %0d", i+1);
+        end
+        
+        // Jab 500 poore ho jayein toh signal fire karo
+        -> ended;
+    endtask
+    
+endclass

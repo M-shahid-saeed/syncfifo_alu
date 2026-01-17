@@ -1,0 +1,40 @@
+interface fifo_intf #(parameter N = 16) (input logic clk);
+  
+  // ... (Signals jo pehle likhe thay) ...
+  logic         rst;
+  logic         write_en;
+  logic         read_en;
+  logic         full;
+  logic         empty;
+
+  // ---------------------------------------------------------
+  // ASSERTIONS SECTION
+  // ---------------------------------------------------------
+
+  // 1. Full FIFO Write Error: Agar FIFO full ho to write nahi hona chahiye
+  property p_full_no_write;
+    @(posedge clk) disable iff (rst)
+    full |-> !write_en;
+  endproperty
+  
+  a_full_no_write: assert property (p_full_no_write) 
+                   else $error("[ASSERT] FIFO Full hai phir bhi Write kiya gaya!");
+
+  // 2. Empty FIFO Read Error: Agar FIFO khali ho to read nahi hona chahiye
+  property p_empty_no_read;
+    @(posedge clk) disable iff (rst)
+    empty |-> !read_en;
+  endproperty
+
+  a_empty_no_read: assert property (p_empty_no_read)
+                   else $error("[ASSERT] FIFO Empty hai phir bhi Read kiya gaya!");
+
+  // 3. Reset Check: Reset ke waqt full 0 aur empty 1 honi chahiye
+  property p_reset_state;
+    @(posedge clk) rst |=> (!full && empty);
+  endproperty
+
+  a_reset_state: assert property (p_reset_state)
+                 else $error("[ASSERT] Reset ke baad FIFO sahi state mein nahi hai!");
+
+endinterface

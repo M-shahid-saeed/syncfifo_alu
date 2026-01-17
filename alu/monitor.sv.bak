@@ -1,0 +1,43 @@
+`include "transaction.sv"
+class monitor;
+    // Transaction object jo data store karega
+    transaction tr;
+    
+    // Mailbox jo data Scoreboard ko bheje ga
+    mailbox mon2scb;
+    
+    // Virtual Interface (Sirf MON modport ke sath)
+    virtual alu_intf.MON vif;
+
+    // Constructor
+    function new(mailbox mon2scb, virtual alu_intf.MON vif);
+        this.mon2scb = mon2scb;
+        this.vif = vif;
+    endfunction
+
+    // Task: run (Jo outputs ko "monitor" karega)
+    task run();
+        $display("[MON] Monitor started...");
+        
+        forever begin
+            // 1. Wait karna taake Driver inputs apply kar de aur ALU result nikal le
+            #10; 
+
+            // 2. Naya transaction object banana data store karne ke liye
+            tr = new();
+            
+            // 3. Interface se current values (Inputs + Outputs) capture karna
+            tr.A      = vif.A;
+            tr.B      = vif.B;
+            tr.OP     = vif.OP;
+            tr.RESULT = vif.RESULT; // ALU ka output
+            tr.CARRY  = vif.CARRY;  // ALU ka output
+            tr.ZERO   = vif.ZERO;   // ALU ka output
+
+            // 4. Capture kiya hua data Mailbox ke zariye Scoreboard ko bhejna
+            mon2scb.put(tr);
+            
+            $display("[MON] Captured: A=%0d, B=%0d, RES=%0d", tr.A, tr.B, tr.RESULT);
+        end
+    endtask
+endclass
